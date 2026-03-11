@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Teslim Paneli" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>Teslim Ayı ve Borç Bitiş Paneli</title>
+
+  <style>
+    :root{
+      --bg: #f3f5f9;
+      --card: rgba(255,255,255,0.94);
+      --text: #111827;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --primary: #2563eb;
+      --success: #059669;
+      --warning: #d97706;
+      --shadow: 0 10px 30px rgba(17,24,39,0.08);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body{
+      margin:0;
+      min-height: 100dvh;
+      overscroll-behavior: none;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at top left, #dbeafe 0, transparent 28%),
+        radial-gradient(circle at top right, #e9d5ff 0, transparent 24%),
+        var(--bg);
+      color: var(--text);
+      padding: 12px;
+    }
+
+    .wrap{
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .hero{
+      background: linear-gradient(135deg, rgba(37,99,235,0.95), rgba(99,102,241,0.92));
+      color:#fff;
+      border-radius: 20px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .hero h1{
+      margin:0 0 6px;
+      font-size: clamp(17px, 2.3vw, 24px);
+      line-height: 1.15;
+    }
+
+    .hero p{
+      margin:0;
+      color: rgba(255,255,255,0.92);
+      line-height:1.45;
+      font-size: 13px;
+      max-width: 780px;
+    }
+
+    .logos{
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .logo-card{
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 14px;
+      padding: 8px 6px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      min-height: 44px;
+      backdrop-filter: blur(10px);
+    }
+
+    .logo-card img{
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+      border-radius: 6px;
+      background:#fff;
+      padding:2px;
+      flex-shrink:0;
+    }
+
+    .logo-card span{
+      font-size: 11px;
+      font-weight: 700;
+      text-align:center;
+      color:#fff;
+      line-height: 1.2;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap:16px;
+      margin-bottom: 16px;
+    }
+
+    .card{
+      background: var(--card);
+      border:1px solid rgba(255,255,255,0.65);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      padding: 18px;
+      backdrop-filter: blur(12px);
+    }
+
+    .card h2{
+      margin: 0 0 14px;
+      font-size: 18px;
+    }
+
+    .fields{
+      display:grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+
+    .field label{
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .field input{
+      width:100%;
+      padding: 13px 14px;
+      border:1px solid var(--line);
+      border-radius: 14px;
+      background:#fff;
+      color: var(--text);
+      font-size: 15px;
+      outline:none;
+      transition: .2s ease;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .field input:focus{
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(37,99,235,0.10);
+    }
+
+    .hint{
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height:1.5;
+    }
+
+    .stats{
+      display:grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .stat{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .stat .label{
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .stat .value{
+      font-size: clamp(18px, 2.4vw, 26px);
+      font-weight: 800;
+      line-height:1.15;
+      word-break: break-word;
+    }
+
+    .blue{ color: var(--primary); }
+    .green{ color: var(--success); }
+    .orange{ color: var(--warning); }
+
+    .summary{
+      margin-top: 12px;
+      background:#f8fafc;
+      border:1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 15px;
+      line-height:1.6;
+      font-size: 14px;
+      color:#334155;
+    }
+
+    .table-card{
+      background: var(--card);
+      border:1px solid rgba(255,255,255,0.65);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      padding: 18px;
+      overflow:hidden;
+    }
+
+    .table-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap:wrap;
+    }
+
+    .table-head h3{
+      margin:0;
+      font-size: 18px;
+    }
+
+    .chip{
+      background:#eff6ff;
+      color:#1d4ed8;
+      border:1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .table-wrap{
+      overflow:auto;
+      border-radius: 16px;
+      border:1px solid var(--line);
+      background:#fff;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table{
+      width:100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
+
+    th, td{
+      padding: 12px 14px;
+      border-bottom:1px solid #edf2f7;
+      text-align:left;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    th{
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background:#f8fafc;
+      color:#334155;
+      font-size: 13px;
+    }
+
+    tr.highlight{
+      background:#eff6ff;
+    }
+
+    tr:last-child td{
+      border-bottom:none;
+    }
+
+    .footer-note{
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 960px){
+      .grid{ grid-template-columns: 1fr; }
+      .fields, .stats{ grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px){
+      body{ padding: 10px; }
+      .hero, .card, .table-card{ border-radius: 18px; }
+      .hero{ padding: 13px; }
+      .field input{ font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>Teslim Ayı ve Borç Bitiş Paneli</h1>
+      <p>
+        Toplam tutar, aylık ödeme ve teslim oranına göre tahmini teslim ayını,
+        teslime kadar ödenen tutarı, kalan borcu ve toplam bitiş ayını gösterir.
+      </p>
+
+      <div class="logos">
+        <div class="logo-card">
+          <img src="https://www.google.com/s2/favicons?sz=64&domain=eminevim.com" alt="Eminevim">
+          <span>Eminevim</span>
+        </div>
+        <div class="logo-card">
+          <img src="https://www.google.com/s2/favicons?sz=64&domain=fuzulevim.com.tr" alt="Fuzul">
+          <span>Fuzul</span>
+        </div>
+        <div class="logo-card">
+          <img src="https://www.google.com/s2/favicons?sz=64&domain=katilimevim.com.tr" alt="Katılımevim">
+          <span>Katılımevim</span>
+        </div>
+        <div class="logo-card">
+          <img src="https://www.google.com/s2/favicons?sz=64&domain=birevim.com" alt="Birevim">
+          <span>Birevim</span>
+        </div>
+        <div class="logo-card">
+          <img src="https://www.google.com/s2/favicons?sz=64&domain=emlakkatilim.com.tr" alt="Emlak Katılım">
+          <span>Emlak Katılım</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h2>Giriş Bilgileri</h2>
+
+        <div class="fields">
+          <div class="field">
+            <label for="anaPara">Toplam Sistem Tutarı (TL)</label>
+            <input type="text" id="anaPara" inputmode="decimal" value="1000000" autocomplete="off" />
+          </div>
+
+          <div class="field">
+            <label for="aylikOdeme">Aylık Ödeme (TL)</label>
+            <input type="text" id="aylikOdeme" inputmode="decimal" value="60000" autocomplete="off" />
+          </div>
+
+          <div class="field">
+            <label for="teslimYuzdesi">Teslim İçin Gerekli Oran (%)</label>
+            <input type="text" id="teslimYuzdesi" inputmode="decimal" value="40" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="hint">
+          Aylık ödeme alanını tamamen silsen bile takılmaz. Yazarken diğer sonuçlar anında güncellenir, formatlama ise alandan çıkınca uygulanır.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Hesap Sonuçları</h2>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="label">Teslim Edilecek Ay</div>
+            <div class="value blue" id="teslimAyi">-</div>
+          </div>
+
+          <div class="stat">
+            <div class="label">Borcun Biteceği Ay</div>
+            <div class="value green" id="borcBitisAyi">-</div>
+          </div>
+
+          <div class="stat">
+            <div class="label">Teslime Kadar Ödenen</div>
+            <div class="value" id="teslimeKadarOdenen">-</div>
+          </div>
+
+          <div class="stat">
+            <div class="label">Teslim Sonrası Kalan Borç</div>
+            <div class="value orange" id="teslimSonrasiKalan">-</div>
+          </div>
+
+          <div class="stat">
+            <div class="label">Teslim İçin Gerekli Tutar</div>
+            <div class="value" id="gerekliTutar">-</div>
+          </div>
+
+          <div class="stat">
+            <div class="label">Teslim Oranı</div>
+            <div class="value" id="oranGosterim">-</div>
+          </div>
+        </div>
+
+        <div class="summary" id="ozetAlani">
+          Hesaplama bekleniyor...
+        </div>
+      </div>
+    </section>
+
+    <section class="table-card">
+      <div class="table-head">
+        <h3>Aylık Detay Tablosu</h3>
+        <div class="chip" id="tabloBilgi">0 ay</div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ay</th>
+              <th>Bu Ay Ödeme</th>
+              <th>Kümülatif Ödeme</th>
+              <th>Kalan Borç</th>
+              <th>Oran Şartı</th>
+              <th>Teslim Durumu</th>
+            </tr>
+          </thead>
+          <tbody id="detayTablo"></tbody>
+        </table>
+      </div>
+
+      <div class="footer-note">
+        Bu araç örnek simülasyon içindir. Gerçek sözleşmelerde organizasyon ücreti, ek ödeme,
+        kampanya ve teslim modeli farklı olabilir.
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const anaParaInput = document.getElementById("anaPara");
+    const aylikOdemeInput = document.getElementById("aylikOdeme");
+    const teslimYuzdesiInput = document.getElementById("teslimYuzdesi");
+
+    const teslimAyiEl = document.getElementById("teslimAyi");
+    const borcBitisAyiEl = document.getElementById("borcBitisAyi");
+    const teslimeKadarOdenenEl = document.getElementById("teslimeKadarOdenen");
+    const teslimSonrasiKalanEl = document.getElementById("teslimSonrasiKalan");
+    const gerekliTutarEl = document.getElementById("gerekliTutar");
+    const oranGosterimEl = document.getElementById("oranGosterim");
+    const ozetAlaniEl = document.getElementById("ozetAlani");
+    const detayTabloEl = document.getElementById("detayTablo");
+    const tabloBilgiEl = document.getElementById("tabloBilgi");
+
+    function parseNumberTR(value) {
+      if (value === null || value === undefined) return NaN;
+      const text = String(value).trim();
+      if (text === "") return NaN;
+
+      const cleaned = text
+        .replace(/\s/g, "")
+        .replace(/\./g, "")
+        .replace(/,/g, ".");
+
+      const number = parseFloat(cleaned);
+      return Number.isNaN(number) ? NaN : number;
+    }
+
+    function formatInputNumber(value, decimals = 2) {
+      return new Intl.NumberFormat("tr-TR", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: decimals
+      }).format(value);
+    }
+
+    function formatTL(value) {
+      return new Intl.NumberFormat("tr-TR", {
+        style: "currency",
+        currency: "TRY",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(value);
+    }
+
+    function formatPercent(value) {
+      return `%${new Intl.NumberFormat("tr-TR", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2
+      }).format(value)}`;
+    }
+
+    function formatAy(value) {
+      return `${value}. Ay`;
+    }
+
+    function clearResults(message = "Geçerli değer girildiğinde hesaplama burada görünecek.") {
+      teslimAyiEl.textContent = "-";
+      borcBitisAyiEl.textContent = "-";
+      teslimeKadarOdenenEl.textContent = "-";
+      teslimSonrasiKalanEl.textContent = "-";
+      gerekliTutarEl.textContent = "-";
+      oranGosterimEl.textContent = "-";
+      ozetAlaniEl.textContent = message;
+      detayTabloEl.innerHTML = "";
+      tabloBilgiEl.textContent = "0 ay";
+    }
+
+    function hesapla() {
+      const anaPara = parseNumberTR(anaParaInput.value);
+      const aylikOdeme = parseNumberTR(aylikOdemeInput.value);
+      const teslimYuzdesi = parseNumberTR(teslimYuzdesiInput.value);
+
+      if (Number.isNaN(anaPara) || Number.isNaN(aylikOdeme) || Number.isNaN(teslimYuzdesi)) {
+        clearResults("Alanlardan biri boş. Değer girildiğinde hesaplama otomatik yapılacak.");
+        return;
+      }
+
+      if (anaPara <= 0 || aylikOdeme <= 0 || teslimYuzdesi < 0 || teslimYuzdesi > 100) {
+        clearResults("Lütfen geçerli değerler gir.");
+        return;
+      }
+
+      const gerekliTeslimTutari = anaPara * (teslimYuzdesi / 100);
+      const teslimAyi = gerekliTeslimTutari <= 0 ? 1 : Math.ceil(gerekliTeslimTutari / aylikOdeme);
+      const borcBitisAyi = Math.ceil(anaPara / aylikOdeme);
+
+      const teslimeKadarOdenen = Math.min(teslimAyi * aylikOdeme, anaPara);
+      const teslimSonrasiKalan = Math.max(anaPara - teslimeKadarOdenen, 0);
+
+      teslimAyiEl.textContent = formatAy(teslimAyi);
+      borcBitisAyiEl.textContent = formatAy(borcBitisAyi);
+      teslimeKadarOdenenEl.textContent = formatTL(teslimeKadarOdenen);
+      teslimSonrasiKalanEl.textContent = formatTL(teslimSonrasiKalan);
+      gerekliTutarEl.textContent = formatTL(gerekliTeslimTutari);
+      oranGosterimEl.textContent = formatPercent(teslimYuzdesi);
+
+      ozetAlaniEl.innerHTML = `
+        <strong>Özet:</strong><br>
+        Toplam hedef tutar <strong>${formatTL(anaPara)}</strong>, aylık ödeme <strong>${formatTL(aylikOdeme)}</strong>.<br>
+        Teslim için gereken eşik <strong>${formatTL(gerekliTeslimTutari)}</strong> (${formatPercent(teslimYuzdesi)}).<br>
+        Bu eşiğe <strong>${formatAy(teslimAyi)}</strong> ulaşılıyor.<br>
+        Teslim anına kadar <strong>${formatTL(teslimeKadarOdenen)}</strong> ödenmiş oluyor.
+        Kalan borç <strong>${formatTL(teslimSonrasiKalan)}</strong> ve tüm borç <strong>${formatAy(borcBitisAyi)}</strong> bitiyor.
+      `;
+
+      tabloBilgiEl.textContent = `${borcBitisAyi} ay`;
+
+      let rows = "";
+      for (let ay = 1; ay <= borcBitisAyi; ay++) {
+        const buAyOdeme =
+          ay < borcBitisAyi
+            ? aylikOdeme
+            : Math.max(anaPara - ((borcBitisAyi - 1) * aylikOdeme), 0);
+
+        const kumulatif = Math.min(ay * aylikOdeme, anaPara);
+        const kalan = Math.max(anaPara - kumulatif, 0);
+        const oranSarti = kumulatif >= gerekliTeslimTutari;
+
+        rows += `
+          <tr class="${ay === teslimAyi ? "highlight" : ""}">
+            <td>${ay}</td>
+            <td>${formatTL(buAyOdeme)}</td>
+            <td>${formatTL(kumulatif)}</td>
+            <td>${formatTL(kalan)}</td>
+            <td>${oranSarti ? "Tamam" : "Bekliyor"}</td>
+            <td>${ay === teslimAyi ? "Teslim Ayı" : (ay > teslimAyi ? "Teslim Edilmiş" : "Henüz Değil")}</td>
+          </tr>
+        `;
+      }
+
+      detayTabloEl.innerHTML = rows;
+    }
+
+    function allowTypingOnly(e) {
+      const allowed = [
+        "Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab", "Home", "End"
+      ];
+      if (allowed.includes(e.key)) return;
+
+      const isNumber = /[0-9]/.test(e.key);
+      const isDecimal = e.key === "," || e.key === ".";
+
+      if (!isNumber && !isDecimal) {
+        e.preventDefault();
+      }
+    }
+
+    function attachInputBehavior(input, decimals = 2) {
+      input.addEventListener("keydown", allowTypingOnly);
+
+      input.addEventListener("focus", () => {
+        const raw = input.value.trim();
+        if (raw === "") return;
+
+        const n = parseNumberTR(raw);
+        if (Number.isNaN(n)) return;
+
+        input.value = String(n).replace(".", ",");
+      });
+
+      input.addEventListener("input", () => {
+        // Yazarken değerleri bozma, sadece anlık hesapla.
+        hesapla();
+      });
+
+      input.addEventListener("blur", () => {
+        const raw = input.value.trim();
+        if (raw === "") {
+          hesapla();
+          return;
+        }
+
+        const n = parseNumberTR(raw);
+        if (Number.isNaN(n)) {
+          input.value = "";
+          hesapla();
+          return;
+        }
+
+        input.value = formatInputNumber(n, decimals);
+        hesapla();
+      });
+    }
+
+    attachInputBehavior(anaParaInput, 2);
+    attachInputBehavior(aylikOdemeInput, 2);
+    attachInputBehavior(teslimYuzdesiInput, 2);
+
+    window.addEventListener("load", () => {
+      const initialAnaPara = parseNumberTR(anaParaInput.value);
+      const initialAylik = parseNumberTR(aylikOdemeInput.value);
+      const initialOran = parseNumberTR(teslimYuzdesiInput.value);
+
+      if (!Number.isNaN(initialAnaPara)) {
+        anaParaInput.value = formatInputNumber(initialAnaPara, 2);
+      }
+      if (!Number.isNaN(initialAylik)) {
+        aylikOdemeInput.value = formatInputNumber(initialAylik, 2);
+      }
+      if (!Number.isNaN(initialOran)) {
+        teslimYuzdesiInput.value = formatInputNumber(initialOran, 2);
+      }
+
+      hesapla();
+    });
+  </script>
+</body>
+</html>
